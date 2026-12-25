@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light dark;
+  --win: #f5f5f7;
+  --pane: #fff;
+  --pane2: #fafafc;
+  --side: #ececf0;
+  --grp: #fff;
+  --pop: rgba(252, 252, 253, 0.86);
+  --fill: rgba(118, 118, 128, 0.14);
+  --fill2: rgba(118, 118, 128, 0.08);
+  --press: rgba(118, 118, 128, 0.24);
+  --ink: #1d1d1f;
+  --ink2: #636368;
+  --sep: rgba(60, 60, 67, 0.15);
+  --tint: #0071e3;
+  --link: #0066cc;
+  --them: #e9e9ed;
+  --bar: #c3c3c9;
+  --red: #e5342b;
+  --orange: #ef8200;
+  --grey: #8b8b91;
+  --green: #28a148;
+  --redt: #b3150c;
+  --oranget: #8f4e00;
+  --greent: #1a6e30;
+  --mark: #ffe08a;
+  --c1: #0071e3;
+  --c2: #ef8200;
+  --c3: #28a148;
+  --c4: #8b8b91;
+  --r: 14px;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --win: #1a1a1c;
+    --pane: #1e1e20;
+    --pane2: #232326;
+    --side: #28282b;
+    --grp: #28282b;
+    --pop: rgba(48, 48, 52, 0.84);
+    --fill: rgba(130, 130, 140, 0.28);
+    --fill2: rgba(130, 130, 140, 0.16);
+    --press: rgba(130, 130, 140, 0.42);
+    --ink: #f5f5f7;
+    --ink2: #a9a9af;
+    --sep: rgba(255, 255, 255, 0.11);
+    --link: #5aacff;
+    --them: #37373b;
+    --bar: #5c5c62;
+    --red: #ff5a50;
+    --orange: #ffa02e;
+    --grey: #9a9aa1;
+    --green: #3ec463;
+    --redt: #ff9a93;
+    --oranget: #ffc27d;
+    --greent: #7bdc95;
+    --mark: #8a6a00;
+    --c1: #2f8fff;
+    --c2: #ffa02e;
+    --c3: #3ec463;
+    --c4: #9a9aa1;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  background: var(--win);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, p, dl, dd, blockquote { margin: 0; }
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tint) 50%, transparent);
+  outline-offset: 1px;
+}
+.gap { flex: 1; }
+.cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}

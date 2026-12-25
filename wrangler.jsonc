@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "crossexam",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "crossexam",
+      "database_id": "18c41a45-fa36-470c-b48d-25ef41905356",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "RUNS", "class_name": "RunRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RunRoom"] }],
+  "observability": { "enabled": true }
+}

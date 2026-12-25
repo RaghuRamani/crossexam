@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local use. That file is ignored by Git.
+
+# What you type to sign in as the owner. At least 12 characters.
+OWNER_PASSCODE=
+
+# Signs your session and encrypts saved agent keys. At least 32 random characters:
+#   openssl rand -base64 32
+APP_SECRET=
+
+# Pays for the testers and the judge. https://platform.claude.com
+ANTHROPIC_API_KEY=
