@@ -2,9 +2,11 @@
 
 Crossexam is a web app that tests an AI agent before your customers do. Test customers hold whole conversations with your agent, a strict judge marks every reply against your own rules, and you see the exact words that broke them.
 
+**[Look around the live site](https://crossexam.raghu18767.workers.dev)**. It has three example agents with finished test runs, and there is nothing to install. To test your own agent, download Crossexam:
+
 <a href="../../archive/refs/heads/main.zip"><img src="docs/pictures/download.svg" height="52" alt="Download Crossexam"></a>
 
-It runs on your own computer and opens in your browser. There is no account to make, and your work stays with you.
+It runs on your own computer and opens in your browser. Your agents, rules and results are saved on your computer. During a real run, Claude reads the conversations and your rules, because Claude models play the test customers and the judge. You need your own Claude key for that.
 
 <img src="docs/pictures/conversations.png" width="820" alt="The Conversations page: a list of chats, one chat with a sentence marked in it, and the problem beside it">
 
