@@ -1,11 +1,10 @@
 /*
  * Puts the site on your own Cloudflare account. Safe to run again: finished steps are skipped.
- * You log in and type your passcode and key at Cloudflare's own prompts. Nothing is saved here.
+ * You log in and type your passcode at Cloudflare's own prompts. Nothing is saved here.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { createInterface } from "node:readline/promises";
 
 const CONFIG = "wrangler.jsonc";
 const NOT_YET = "local-until-published";
@@ -55,12 +54,5 @@ if (!have.has("OWNER_PASSCODE")) {
   console.log("Choose the passcode you will sign in with. Use at least 12 characters, or sign-in stays off.");
   run("npx", "wrangler", "secret", "put", "OWNER_PASSCODE");
 }
-if (!have.has("ANTHROPIC_API_KEY") && process.stdin.isTTY) {
-  const ask = createInterface({ input: process.stdin, output: process.stdout });
-  const answer = await ask.question("Add your Claude key now? Visitors can look around without it, but you cannot start runs. (y/n) ");
-  ask.close();
-  if (/^y/i.test(answer)) run("npx", "wrangler", "secret", "put", "ANTHROPIC_API_KEY");
-  else console.log("Later: npx wrangler secret put ANTHROPIC_API_KEY");
-}
 
-say("Your site is live at the workers.dev address shown in step 3.");
+say("Your site is live at the workers.dev address shown in step 3. Sign in there with your passcode. A short welcome then asks for your Claude key.");

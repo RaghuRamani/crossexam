@@ -228,7 +228,7 @@ function Reach({ onOpen }: { onOpen: (o: Open) => void }) {
 
 function Sharing() {
   const { agent, reload } = useAgent();
-  const { loadAgents } = useSuite();
+  const { me, loadAgents } = useSuite();
   const go = useNavigate();
   const show = (isPublic: boolean) => attempt(async () => {
     await api("PATCH", `/agents/${agent.id}`, { isPublic });
@@ -246,8 +246,8 @@ function Sharing() {
     });
   };
   return (
-    <Group title="Sharing">
-      <label className="line"><span className="text"><b>Show to visitors</b><p>They can read its spec, rules, scenarios and the runs you choose to show. Never its address, instructions or key.</p></span><Switch on={agent.isPublic} onChange={(on) => void show(on)} /></label>
+    <Group title={me.local ? "Delete" : "Sharing"}>
+      {!me.local && <label className="line"><span className="text"><b>Show to visitors</b><p>They can read its spec, rules, scenarios and the runs you choose to show. Never its address, instructions or key.</p></span><Switch on={agent.isPublic} onChange={(on) => void show(on)} /></label>}
       <button type="button" className="line err" onClick={() => void remove()}><span className="label">Delete this agent</span></button>
     </Group>
   );

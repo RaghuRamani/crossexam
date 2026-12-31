@@ -6,12 +6,16 @@ import "./style/conversations.css";
 import "./style/rules.css";
 import "./style/agents.css";
 import "./style/results.css";
+import "./style/guide.css";
 import "./style/responsive.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { brand } from "../shared/brand";
 import { Frame, Home } from "./app/Frame";
+import { Guide } from "./app/Guide";
+import { Welcome } from "./app/Welcome";
+import { signInFromLink } from "./lib/start";
 import { SuiteProvider } from "./lib/suite";
 import { Overlays } from "./ui/overlay";
 import { Safety } from "./ui/safety";
@@ -28,6 +32,8 @@ addEventListener("vite:preloadError", (event) => {
   location.reload();
 });
 
+await signInFromLink();
+
 const failed = (why: string) => (
   <div className="hello">
     <h2>{brand.name} did not load</h2>
@@ -43,8 +49,10 @@ createRoot(document.getElementById("root")!).render(
         <SuiteProvider waiting={<div className="empty">Loading...</div>} failed={failed}>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/guide" element={<Guide />} />
             <Route path="/:agent/*" element={<Frame />} />
           </Routes>
+          <Welcome />
         </SuiteProvider>
         <Overlays />
       </BrowserRouter>

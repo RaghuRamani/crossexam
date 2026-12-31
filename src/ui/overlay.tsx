@@ -69,6 +69,8 @@ function useModal() {
   useEffect(() => {
     const d = ref.current!;
     if (!d.open) d.showModal();
+    // The browser goes to the first thing it finds. Better is the box a dialog is about or, with nothing to fill in, its main button.
+    d.querySelector<HTMLElement>(d.querySelector("input, textarea, select") ? "[data-first]" : ".btn.go:enabled")?.focus();
     return () => d.close();
   }, []);
   return ref;

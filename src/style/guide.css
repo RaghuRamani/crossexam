@@ -1,0 +1,44 @@
+/* the welcome, the first steps and the guide */
+.badge { flex: none; display: grid; place-items: center; width: 34px; height: 34px; color: var(--link); }
+.badge .icon { width: 24px; height: 24px; }
+.welcome .mid { height: min(330px, calc(100dvh - 220px)); }
+.key-form { margin-bottom: 18px; }
+.key-form .field { margin-bottom: 8px; }
+.key-form .text { flex: 1; }
+.key-form .line { gap: 8px; }
+.key-row { display: flex; gap: 8px; }
+.key-row input { flex: 1; }
+.first-steps { margin-top: auto; border-radius: 12px; padding: 4px; background: var(--fill2); }
+.first-steps header { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 8px 4px; }
+.first-steps header .link { font-size: 12px; min-height: 24px; }
+.first-steps > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.first-steps > button:not(:disabled):hover { background: var(--fill); }
+.first-steps > button:disabled { color: var(--ink2); cursor: default; }
+.first-steps + .spend { margin-top: 0; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.guide .side .btn { align-self: flex-start; background: none; color: var(--link); padding: 0 10px; }
+.guide .side nav a { min-height: 32px; }
+.guide article { max-width: 68ch; margin: 0 auto; padding-bottom: 40px; line-height: 1.6; font-size: 15px; }
+.guide h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 44px 0 10px; scroll-margin-top: 12px; }
+.guide h3 { font-size: 17px; font-weight: 700; letter-spacing: -0.015em; margin: 26px 0 6px; }
+.guide article > p, .guide article > ul, .guide article > ol { margin: 0 0 14px; }
+.guide li { margin: 5px 0; }
+.guide article a { color: var(--link); }
+.guide article a:hover { text-decoration: underline; }
+.guide table { margin: 0 0 18px; }
+.guide td:first-child { font-weight: 600; }
+.guide pre { margin: 0 0 16px; font-size: 12.5px; }
+.guide :not(pre) > code { background: var(--fill2); border-radius: 5px; padding: 1px 5px; font-size: 12.5px; }
+@media (max-width: 760px) {
+  .guide .side { display: none; }
+  .first-steps { display: none; }
+}

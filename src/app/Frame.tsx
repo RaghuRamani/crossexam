@@ -11,6 +11,7 @@ import { Icon, Ring, Sym, type IconName, type SymbolName } from "../ui/icons";
 import { ask, attempt, Menu, say } from "../ui/overlay";
 import { Account, AccountMenu } from "./Account";
 import { AddAgent } from "./AddAgent";
+import { FirstSteps } from "./Welcome";
 import { AgentPage } from "./Agents";
 import { Conversations } from "./Conversations";
 import { Decisions } from "./Decisions";
@@ -92,12 +93,20 @@ function Inside() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [running, setRunning] = useState<RunStart | null>(null);
   const [adding, setAdding] = useState(false);
-  const path = useLocation().pathname.split("/")[2] ?? "";
+  const { pathname, state } = useLocation();
+  const path = pathname.split("/")[2] ?? "";
   const tab = path === "decisions" ? "rules" : path;
   const page = PAGES.find((p) => p.path === tab);
   const waiting = conflicts.filter((c) => c.status === "open").length;
   useTitle(page?.name ?? agent.name);
   useEffect(() => localStorage.setItem(LAST, agent.id), [agent.id]);
+  // Another page can send someone here to start a run. Taken once, so going back does not open it again.
+  const asked = (state as { run?: RunStart } | null)?.run;
+  useEffect(() => {
+    if (!asked) return;
+    setRunning(asked);
+    go(pathname, { replace: true, state: null });
+  }, [asked, go, pathname]);
 
   return (
     <FrameContext value={{ slot, runTests: (start = {}) => setRunning(start), addAgent: () => setAdding(true) }}>
@@ -118,6 +127,7 @@ function Inside() {
               </Link>
             ))}
           </nav>
+          <FirstSteps />
           <Spend />
           <Account />
         </aside>
@@ -153,7 +163,7 @@ function Inside() {
 function Spend() {
   const { me, spend } = useSuite();
   const { agent } = useAgent();
-  if (!spend) return <i className="gap" />;
+  if (!spend) return null;
   const { all, example } = spend;
   return (
     <Link className="spend" to={`/${agent.id}/results`}>

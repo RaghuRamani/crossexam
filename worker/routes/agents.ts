@@ -5,6 +5,7 @@ import { starterRules } from "../../engine/starters";
 import { readyChecks } from "../../engine/ready";
 import { agentInput, conflictInput, ruleInput, scenarioInput } from "../../shared/schemas";
 import { SEVERITIES, type AgentDetail, type Turn } from "../../shared/types";
+import { claudeKey } from "../claude-key";
 import { open, seal } from "../crypto";
 import {
   agentParts, insertAgent, insertConflict, insertRule, insertScenario, listAgents, readSettings, toAgent,
@@ -32,11 +33,11 @@ agents.get("/:id", async (c) => {
 agents.get("/:id/ready", async (c) => {
   if (!c.get("owner")) throw stop(401, "Sign in to check this.");
   const { agent, connection } = await visibleAgent(c, c.req.param("id"));
-  const [parts, settings, agentKey] = await Promise.all([
-    agentParts(c.env.DB, agent.id), readSettings(c.env.DB), open(c.env.APP_SECRET!, agent.id, agent.secret),
+  const [parts, settings, agentKey, key] = await Promise.all([
+    agentParts(c.env.DB, agent.id), readSettings(c.env.DB), open(c.env.APP_SECRET!, agent.id, agent.secret), claudeKey(c.env),
   ]);
   return c.json(await readyChecks({
-    ...parts, spec: agent.spec, connection, settings, agentKey, claudeKey: c.env.ANTHROPIC_API_KEY ?? "", claudeBaseUrl: c.env.ANTHROPIC_BASE_URL,
+    ...parts, spec: agent.spec, connection, settings, agentKey, claudeKey: key, claudeBaseUrl: c.env.ANTHROPIC_BASE_URL,
   }));
 });
 
@@ -89,12 +90,13 @@ agents.post("/:id/try", async (c) => {
     session: z.string().min(1).max(60),
     history: z.array(z.object({ user: z.string(), agent: z.string() })).max(20).default([]),
   }));
-  if (connection.kind === "claude" && !agent.secret && !c.env.ANTHROPIC_API_KEY) throw stop(503, "Add your Claude key first.");
+  const key = await claudeKey(c.env);
+  if (connection.kind === "claude" && !agent.secret && !key) throw stop(503, "Add your Claude key first.");
   const turns = history.map((h, index): Turn => ({ index, ...h, latencyMs: 0, tools: [], externalId: "", error: "" }));
   try {
     const under = connect(connection, {
       agentKey: await open(c.env.APP_SECRET!, agent.id, agent.secret),
-      claudeKey: c.env.ANTHROPIC_API_KEY ?? "",
+      claudeKey: key,
       claudeBaseUrl: c.env.ANTHROPIC_BASE_URL,
     });
     const reply = await under.send({ message, history: turns, session });

@@ -15,6 +15,8 @@ import { symbolFor } from "./Frame";
 export interface RunStart {
   /** Scenarios already picked. */
   ids?: string[];
+  /** Opens with the free rehearsal switched on. */
+  rehearsal?: boolean;
 }
 type Preset = "quick" | "never" | "failed" | "new";
 /** What a visitor's estimate is based on. The server uses the owner's own settings. */
@@ -39,7 +41,7 @@ export function RunTests({ start, onClose }: { start: RunStart; onClose: () => v
   };
   const first: Preset = never.length ? "never" : "new";
   const [preset, setPreset] = useState<Preset | null>(start.ids ? null : first);
-  const [d, setD] = useState(() => ({ ...(start.ids ? { ids: start.ids, fresh: 0, turns: 10 } : pick(first)), focus: "", repeats: 1, atOnce: 2, label: "", rehearsal: false }));
+  const [d, setD] = useState(() => ({ ...(start.ids ? { ids: start.ids, fresh: 0, turns: 10 } : pick(first)), focus: "", repeats: 1, atOnce: 2, label: "", rehearsal: !!start.rehearsal }));
   const [cap, setCap] = useState<number | null>(null);
   const [q, setQ] = useState("");
   const [bad, setBad] = useState<ReadyCheck[]>([]);

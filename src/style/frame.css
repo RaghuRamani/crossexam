@@ -66,10 +66,10 @@ nav .on em, .seg [aria-selected=true] em { color: var(--ink); }
   letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
-.account { display: flex; align-items: center; gap: 4px; margin-top: -6px; }
-.account .btn { background: none; color: var(--ink2); }
-.account .btn:hover { background: var(--fill2); color: var(--ink); }
-.account .btn.go { flex: 1; background: var(--tint); color: #fff; }
+.account { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: -6px; }
+/* Only its own buttons. The dialogs it opens are inside it too. */
+.account > .btn { background: none; color: var(--ink2); }
+.account > .btn:hover { background: var(--fill2); color: var(--ink); }
 .spend span { display: block; font-size: 12px; color: var(--ink2); }
 .page {
   min-width: 0;

@@ -7,5 +7,6 @@ OWNER_PASSCODE=
 #   openssl rand -base64 32
 APP_SECRET=
 
-# Pays for the testers and the judge. https://platform.claude.com
+# Optional. Pays for the test customers and the judge. You can also add it in the app after signing in.
+#   https://platform.claude.com/settings/keys
 ANTHROPIC_API_KEY=

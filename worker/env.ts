@@ -5,7 +5,10 @@ export interface Env {
   RUNS: DurableObjectNamespace<RunRoom>;
   OWNER_PASSCODE?: string;
   APP_SECRET?: string;
+  /** Used when the owner has added no key in the app. */
   ANTHROPIC_API_KEY?: string;
+  /** Only on somebody's own computer, and new on every start. It signs in the browser that was opened with it. */
+  START_CODE?: string;
   /** Tests point this at a stand-in. Leave unset in production. */
   ANTHROPIC_BASE_URL?: string;
 }

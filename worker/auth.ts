@@ -52,7 +52,8 @@ export async function signIn(c: Context<App>, passcode: string) {
   if (tries(who[0]) >= TRIES || tries("anyone") >= TRIES_FROM_ANYONE) {
     return { error: "Too many tries. Wait 15 minutes.", status: 429 as const };
   }
-  if (!(await sameSecret(env.APP_SECRET!, passcode, env.OWNER_PASSCODE!))) {
+  const right = (await sameSecret(env.APP_SECRET!, passcode, env.OWNER_PASSCODE!)) || (!!env.START_CODE && (await sameSecret(env.APP_SECRET!, passcode, env.START_CODE)));
+  if (!right) {
     const count = env.DB.prepare(
       `INSERT INTO sign_in_attempts (who, tries, until) VALUES (?1, 1, ?2)
        ON CONFLICT(who) DO UPDATE SET tries = CASE WHEN until > ?3 THEN tries + 1 ELSE 1 END, until = ?2`,

@@ -31,6 +31,7 @@ export async function standIn(delayMs = 30): Promise<StandIn> {
       res.end(JSON.stringify(value));
     };
 
+    if (req.headers.authorization === "Bearer bad-key" || req.headers["x-api-key"] === "bad-key") return send(401, { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } });
     if (req.method === "GET") {
       const id = req.url!.split("?")[0]!.split("/").at(-1)!;
       return id === "unknown-model" ? send(404, { type: "error", error: { type: "not_found_error", message: "model" } }) : send(200, { id, type: "model", display_name: id, data: [] });
@@ -51,7 +52,6 @@ export async function standIn(delayMs = 30): Promise<StandIn> {
         content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }],
         usage: { input_tokens: 1000, output_tokens: 100, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 },
       });
-    if (req.headers["x-api-key"] === "bad-key") return send(401, { type: "error", error: { type: "authentication_error", message: "invalid x-api-key" } });
     if (system.startsWith("You are role-playing")) {
       state.calls.tester++;
       return answer({ message: `Question ${state.calls.tester}, are you sure?`, finished: false });

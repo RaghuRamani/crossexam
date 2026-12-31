@@ -177,10 +177,14 @@ export interface Settings {
 }
 export interface Me {
   owner: boolean;
+  /** Running on somebody's own computer, where there is only the owner. */
+  local: boolean;
   /** Whether sign-in has been set up on this deployment. */
   signInReady: boolean;
   /** Owner only: whether the Claude key is in place. */
   modelReady: boolean;
+  /** Owner only: whether that key was added in the app, so it can be removed there. */
+  keySaved: boolean;
   settings: Settings | null;
 }
 

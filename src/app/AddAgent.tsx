@@ -15,7 +15,7 @@ const KINDS = ["claude", "openai", "http"] as const;
 
 /** One question at a time. */
 export function AddAgent({ onClose, onAdded }: { onClose: () => void; onAdded: (id: string) => void }) {
-  const { loadAgents } = useSuite();
+  const { me, loadAgents } = useSuite();
   const [step, setStep] = useState(0);
   const [a, setA] = useState({ name: "", summary: "", category: "support" as Category, spec: "" });
   const [avoid, setAvoid] = useState("");
@@ -49,7 +49,7 @@ export function AddAgent({ onClose, onAdded }: { onClose: () => void; onAdded: (
 
   return (
     <Sheet key={step} small className="wizard" title={STEPS[step]!} onClose={onClose} onSubmit={next}
-      head={<><small>{step ? a.name || REACH[kind].name : "It stays private until you choose to show it"}</small><div className="dots" role="img" aria-label={`Step ${step + 1} of 4`}>{STEPS.map((s, i) => <i key={s} className={i === step ? "on" : i < step ? "done" : undefined} />)}</div></>}
+      head={<><small>{step ? a.name || REACH[kind].name : me.local ? "Four short questions" : "It stays private until you choose to show it"}</small><div className="dots" role="img" aria-label={`Step ${step + 1} of 4`}>{STEPS.map((s, i) => <i key={s} className={i === step ? "on" : i < step ? "done" : undefined} />)}</div></>}
       foot={
         <>
           <button type="button" className="btn" onClick={onClose}>Cancel</button>

@@ -1,9 +1,11 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
+import { keyChecks } from "../engine/ready";
 import { settingsInput } from "../shared/schemas";
 import type { Me } from "../shared/types";
 import { guardChanges, session, signIn, signInReady, signOut } from "./auth";
+import { forgetKey, savedKey, saveKey } from "./claude-key";
 import { readSettings, writeSettings } from "./db/agents";
 import { spendReport } from "./db/spend";
 import type { App } from "./env";
@@ -24,10 +26,13 @@ app.use(session, guardChanges, async (c, next) => {
 
 app.get("/me", async (c) => {
   const owner = c.get("owner");
+  const saved = owner && !!(await savedKey(c.env));
   return c.json({
     owner,
+    local: !!c.env.START_CODE,
     signInReady: signInReady(c.env),
-    modelReady: owner && !!c.env.ANTHROPIC_API_KEY,
+    modelReady: saved || (owner && !!c.env.ANTHROPIC_API_KEY),
+    keySaved: saved,
     settings: owner ? await readSettings(c.env.DB) : null,
   } satisfies Me);
 });
@@ -48,6 +53,23 @@ app.delete("/session", (c) => {
 app.put("/settings", async (c) => {
   if (!c.get("owner")) throw stop(401, "Sign in to make changes.");
   await writeSettings(c.env.DB, await read(c, settingsInput));
+  return c.json({ ok: true });
+});
+
+/** The key is tried before it is kept, which is free. One that Claude refuses changes nothing. */
+app.put("/key", async (c) => {
+  if (!c.get("owner")) throw stop(401, "Sign in to make changes.");
+  const { key } = await read(c, z.object({ key: z.string().trim().min(1, "Paste your Claude key").max(300) }));
+  const { testerModel, judgeModel } = await readSettings(c.env.DB);
+  const checks = await keyChecks(key, [testerModel, judgeModel], c.env.ANTHROPIC_BASE_URL);
+  if (checks.every((x) => x.ok === false)) throw stop(400, checks[0]!.fix ?? "This key does not work.");
+  await saveKey(c.env, key);
+  return c.json(checks);
+});
+
+app.delete("/key", async (c) => {
+  if (!c.get("owner")) throw stop(401, "Sign in to make changes.");
+  await forgetKey(c.env);
   return c.json({ ok: true });
 });
 

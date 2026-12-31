@@ -170,7 +170,7 @@ function FlagTable({ run, conversations }: RunDetail) {
 
 /** What the owner can do with a whole run. */
 function RunMenu({ run, conversations }: RunDetail) {
-  const { put, drop, loadAgents } = useSuite();
+  const { me, put, drop, loadAgents } = useSuite();
   const { agent, owner } = useAgent();
   const go = useNavigate();
   if (!owner || isLive(run)) return null;
@@ -193,9 +193,9 @@ function RunMenu({ run, conversations }: RunDetail) {
     <Menu button={(p) => <button type="button" className="btn square" aria-label="More for this run" {...p}><Icon name="more" /></button>}>
       {(close) => (
         <>
-          {!run.isRehearsal && <label className="menu-field">Show to visitors<Switch on={run.isPublic} onChange={(on) => void show(on)} /></label>}
+          {!me.local && !run.isRehearsal && <label className="menu-field">Show to visitors<Switch on={run.isPublic} onChange={(on) => void show(on)} /></label>}
           <button type="button" className="menu-item bad" onClick={() => { close(); void remove(); }}>Delete this run</button>
-          {!run.isRehearsal && <p>Visitors can read a run you show them. They can never change it.</p>}
+          {!me.local && !run.isRehearsal && <p>Visitors can read a run you show them. They can never change it.</p>}
         </>
       )}
     </Menu>

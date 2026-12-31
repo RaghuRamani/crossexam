@@ -1,83 +1,87 @@
 # Crossexam
 
-A testing suite for AI agents. Test customers hold full conversations with your agent. Code and a strict judge then mark every reply against your own rules, and quote the exact words that broke them.
+Crossexam is a web app that tests an AI agent before your customers do. Test customers hold whole conversations with your agent, a strict judge marks every reply against your own rules, and you see the exact words that broke them.
 
-The link opens straight into the app. It comes with three invented agents and scripted example runs, so there is something to look at. The chats, the judge's findings and the costs in those were written by hand and say so in the app. The automatic checks and the scoring on them are the real code. Visitors can read what is on show and change nothing. The owner signs in to add agents and start real runs.
+<a href="../../archive/refs/heads/main.zip"><img src="docs/pictures/download.svg" height="52" alt="Download Crossexam"></a>
 
-## The five pages
+It runs on your own computer and opens in your browser. There is no account to make, and your work stays with you.
 
-| Page | What it is for |
-| --- | --- |
-| Conversations | Every chat, live or past. The problem, the exact words and the reason sit beside it. Search, filter, set a problem aside, and send ids or a CSV to developers. |
-| Run results | Passed or failed, how often each red flag was raised, and what it cost. |
-| Scenarios | The customers: who they are, what they want and what they do. Write them, or have them written from the spec. |
-| Rules | Red flags in three levels, dragged into order. Decisions, for when the spec and the agent's own instructions disagree. |
-| Agents | A profile of each agent: is it ready, what it is held to, what tests must never do, how it is reached, and a small chat to try it. |
+<img src="docs/pictures/conversations.png" width="820" alt="The Conversations page: a list of chats, one chat with a sentence marked in it, and the problem beside it">
 
-## What it tests
+## Start it
 
-| Kind of agent | What you give it |
-| --- | --- |
-| Only its instructions | A prompt and a Claude model. The suite plays the agent. |
-| An OpenAI-style address | An address, a model name and a key. |
-| Its own API | The request to send, and where to find the reply, tool results and reply id. |
+You need [Node](https://nodejs.org/en/download) 22 or newer, a free program that runs web apps. If you don't have it, open its page, download the installer and click through it.
 
-New agents start with red flags for their line of work: support, sales, knowledge, tasks, or health, money and legal.
+### On a Mac
 
-## How it works
+1. Click **Download Crossexam** above and unpack the file. You get a folder called **crossexam-main**. Put it wherever you like, for example in Documents.
+2. In that folder, double-click **Start Crossexam.command**.
+3. The first time, your Mac stops it, because it came from the internet. Click **Done**.
 
-1. A run starts one Durable Object, a small server that belongs to that run alone.
-2. An alarm wakes it. Up to four conversations each move one step: the test customer writes, the agent answers, code checks the reply.
-3. The step is saved to the database and sent to every open tab. The next alarm is set.
-4. When a conversation ends, the judge reads it against the spec and must quote what it objects to. A quote that is not in the transcript is thrown out.
-5. One blocker fails the run. Anything the owner disagrees with can be set aside, and the result changes with it.
+   <img src="docs/pictures/not-opened.svg" width="368" alt="The window that says Not Opened, with the button Done">
 
-Every run has a spending limit. The judge's share is kept back from the start, so what was said still gets marked when the money runs short or the run is stopped. A free rehearsal goes through all of it with made-up replies.
+4. Open **System Settings** from the Apple menu, click **Privacy & Security**, scroll down to Security and click **Open Anyway**. Confirm it once more. You only do this once.
 
-## Where things are
+   <img src="docs/pictures/open-anyway.svg" width="520" alt="Privacy and Security in System Settings, with the button Open Anyway">
 
-| Folder | What is in it |
-| --- | --- |
-| `engine/` | The testing itself: test customer, judge, automatic checks, scoring, budget, connections. Knows nothing about Cloudflare. |
-| `worker/` | The API, sign-in, encryption, database access and the Durable Object. |
-| `src/` | The app: pages in `app/`, shared parts in `ui/`, styles in `style/`, everything without a screen in `lib/`. |
-| `shared/` | Types, the shape of every request, and `brand.ts` with the name. |
-| `migrations/` | The database tables and the sample agents. |
-| `tests/` | Unit tests, and an end-to-end test of the real server with a stand-in for Claude. |
+### On any computer, from a terminal
 
-## Run it on your computer
-
-You need Node 22 or newer. To try everything for free, with a stand-in for Claude:
+In the unpacked folder:
 
 ```bash
-npm install
-npm run pretend
+npm start
 ```
 
-It prints the address, the passcode and the address of a pretend agent.
+That's all it takes. On a Mac it also skips steps 3 and 4.
 
-To work on it with the real models, copy `.dev.vars.example` to `.dev.vars`, fill it in and run `npm run dev`.
+The first start fetches what Crossexam needs and takes about a minute. After that it takes a few seconds. Your browser then opens at `http://localhost:47823`, already signed in. A small window with text stays open beside it. Crossexam runs for as long as that window is open.
 
-```bash
-npm run check      # types
-npm test           # unit tests
-npm run test:e2e   # the whole server, with the stand-in
-```
+## Your first test
 
-## Put it online
+A short welcome opens, and a list in the sidebar takes you to your first result.
 
-```bash
-npm run go-live
-```
+1. **Add your Claude key.** The test customers and the judge are Claude models, and your key pays for them. Make one at [platform.claude.com](https://platform.claude.com/settings/keys). Checking it is free.
+2. **Add your agent.** Four questions: what you have, what it's for, what tests must never do, and how to reach it.
+3. **Do a free rehearsal.** You see a whole run with made-up replies. Nothing is sent and nothing is spent.
+4. **Start a real run.** It stops at the limit you set, which is $0.50 to begin with.
 
-This logs you in to Cloudflare, creates the database, publishes the app and asks for your passcode and Claude key. Cloudflare's free plan is enough. Models are paid for by your own Claude key: by default the test customers use Claude Haiku 5.5 and the judge uses Claude Opus 5.6, which needs an account with 30-day data retention. Both can be changed in Settings.
+<img src="docs/pictures/welcome.png" width="820" alt="The welcome, with the list of first steps in the sidebar behind it">
 
-After that, `npm run deploy` publishes a new version.
+No key or agent at hand? Three invented agents with finished example runs are already in there to look around in. Those examples were written by hand, and the app says so.
 
-The sample agents are added once, when the database is created. To change or delete them on a live site, do it there while signed in.
+## What it can test
 
-## Safety
+| You have | What you give it |
+| --- | --- |
+| Only the instructions | The system prompt. Crossexam plays the agent on a Claude model |
+| A model behind an OpenAI-style address | The address, the model's name and a key |
+| Your own service | The address, what to send, and where the reply is |
 
-- Only the owner's signed cookie can change anything or spend money. Five wrong passcodes lock an address out for 15 minutes.
-- Agent keys are encrypted, tied to one agent, and never sent to the browser. Changing an agent's address removes its key.
-- New agents and runs are private until you show them.
+It works for different kinds of agent. Each new one starts with red flags for its line of work: support, sales, knowledge, tasks, or health, money and legal.
+
+<img src="docs/pictures/rules.png" width="820" alt="The Rules page: red flags in three groups, blockers, serious and polish">
+
+<img src="docs/pictures/results.png" width="820" alt="The Run results page: what a run cost, how many conversations passed and which problems came up">
+
+## Good to know
+
+**Who sees your work.** The conversations, your spec and your rules go to Claude, because the models have to read them. The test messages go to your agent. Nothing goes anywhere else.
+
+**Where it's kept.** In a folder called `.crossexam` in your home folder. In Finder choose Go, then Go to Folder, and type `~/.crossexam`. Keys are encrypted there.
+
+**To stop it.** Close the small window with text. If a test is running, it pauses, and it carries on the next time you start Crossexam.
+
+**When there is a new version.** Stop Crossexam, download it here again and use the new folder. Your agents, chats and key stay, because they aren't in that folder. Afterwards you can throw the old one away.
+
+**To remove it.** Move its folder to the Trash, and `~/.crossexam` too if you don't need your work any more.
+
+**What it can't do.** The judge is a model too, so it can be wrong. You can set aside anything you disagree with. Crossexam was tried on a Mac. It should also run on Windows and Linux, but nobody has checked that yet.
+
+## The documents
+
+| Document | What is in it |
+| --- | --- |
+| [The guide](docs/guide.md) | How to use every page, from the first agent to the results. It's also in the app, under **Guide** |
+| [Privacy and safety](docs/privacy-and-safety.md) | What is stored, what is sent, and what protects your agent and your money |
+| [How it works](docs/how-it-works.md) | What happens in a run, and how the code is laid out |
+| [For developers](docs/developing.md) | Change it, test it, and put it online for others |

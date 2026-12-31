@@ -12,9 +12,9 @@ export async function readSpec(file: File): Promise<string> {
   return text.trim();
 }
 
-/* The PDF reader is large, so it is only fetched when someone brings a PDF. */
+/* The PDF reader is large, so it is only fetched when someone brings a PDF. The legacy one also runs in older browsers. */
 async function readPdf(data: ArrayBuffer) {
-  const [pdf, worker] = await Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]);
+  const [pdf, worker] = await Promise.all([import("pdfjs-dist/legacy/build/pdf.mjs"), import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url")]);
   pdf.GlobalWorkerOptions.workerSrc = worker.default;
   const task = pdf.getDocument({ data });
   const doc = await task.promise;

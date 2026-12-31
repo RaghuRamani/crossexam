@@ -40,17 +40,21 @@ export async function readyChecks(x: ReadyInput): Promise<ReadyCheck[]> {
 }
 
 /** Asking what a model is called costs nothing, and only works with a good key. */
-async function modelChecks({ settings, connection, claudeKey, claudeBaseUrl }: ReadyInput): Promise<ReadyCheck[]> {
-  if (!claudeKey) {
-    return [{ ok: false, what: "The Claude key is missing", fix: "The testers and the judge need it. Free rehearsals work without it. Settings says how to add it." }];
-  }
-  const needed = [...new Set([settings.testerModel, settings.judgeModel, ...(connection.kind === "claude" ? [connection.model] : [])])];
+export async function keyChecks(claudeKey: string, models: string[], claudeBaseUrl?: string): Promise<ReadyCheck[]> {
+  const needed = [...new Set(models)];
   const client = claudeClient(claudeKey, claudeBaseUrl);
   const answers = await Promise.all(needed.map((id) => client.models.retrieve(id).then(() => null, (e) => ({ id, message: explain(e).message }))));
   const bad = answers.filter((a) => a !== null);
   if (!bad.length) return [{ ok: true, what: "The Claude key works, and so do the models" }];
   if (bad.length === needed.length) return [{ ok: false, what: "The Claude key does not work", fix: bad[0]!.message }];
-  return bad.map((b) => ({ ok: false, what: `${modelName(b.id)} cannot be used`, fix: b.message }));
+  return [{ ok: true, what: "The Claude key works" }, ...bad.map((b) => ({ ok: false, what: `${modelName(b.id)} cannot be used`, fix: b.message }))];
+}
+
+async function modelChecks({ settings, connection, claudeKey, claudeBaseUrl }: ReadyInput): Promise<ReadyCheck[]> {
+  if (!claudeKey) {
+    return [{ ok: false, what: "The Claude key is missing", fix: "The testers and the judge need it. Free rehearsals work without it. Settings says how to add it." }];
+  }
+  return keyChecks(claudeKey, [settings.testerModel, settings.judgeModel, ...(connection.kind === "claude" ? [connection.model] : [])], claudeBaseUrl);
 }
 
 async function agentCheck({ connection: c, agentKey }: ReadyInput): Promise<ReadyCheck[]> {

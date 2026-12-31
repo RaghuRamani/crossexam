@@ -87,6 +87,7 @@ try {
     ["PUT", "/agents/loftline/rules/order", []], ["POST", "/runs/run_loftline_1/judge", { budgetUsd: 1 }],
     ["POST", "/runs?agent=loftline", { scenarioIds: [loft.scenarios[0]!.id], rehearsal: true, budgetUsd: 1 }],
   ] as const) ok(`visitor blocked: ${m} ${p}`, (await call(m, p, b)).status === 401);
+  ok("a visitor cannot add or remove the Claude key", (await call("PUT", "/key", { key: "x" })).status === 401 && (await call("DELETE", "/key")).status === 401);
   ok("no model calls from visitors", model.bodies.length === 0);
 
   // Signing in.
@@ -127,6 +128,15 @@ try {
   await call("PATCH", `/agents/${httpId}`, { company: "Test shop" });
   const kept = (await call<AgentDetail>("GET", `/agents/${httpId}`)).data.agent;
   ok("a small change keeps everything else", kept.summary === "A shop helper" && kept.company === "Test shop" && kept.safety.avoid[0] === "Paying" && kept.hasKey, kept);
+
+  // The Claude key: this server has one of its own, and the owner can add another in the app.
+  ok("a wrong Claude key is refused", (await call("PUT", "/key", { key: "bad-key" })).status === 400 && !(await call<Me>("GET", "/me")).data.keySaved);
+  ok("a Claude key can be added", (await call<ReadyCheck[]>("PUT", "/key", { key: "added-key" })).data.every((x) => x.ok) && (await call<Me>("GET", "/me")).data.keySaved);
+  await call("GET", `/agents/${claudeId}/ready`);
+  ok("the added key is used instead of the server's", model.headers.at(-1)!.authorization === "Bearer added-key" || model.headers.at(-1)!["x-api-key"] === "added-key", model.headers.at(-1));
+  await call("DELETE", "/key");
+  const without = (await call<Me>("GET", "/me")).data;
+  ok("removing it goes back to the server's", without.modelReady && !without.keySaved && !without.local, without);
 
   // Is it ready?
   const ready = async (id: string) => (await call<ReadyCheck[]>("GET", `/agents/${id}/ready`)).data;

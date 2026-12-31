@@ -4,6 +4,7 @@ import { conversationVerdict, countRun, runVerdict, unjudged } from "../../engin
 import { runInput } from "../../shared/schemas";
 import { totalSpend, type Run, type RunDetail } from "../../shared/types";
 import { sameSite } from "../auth";
+import { claudeKey } from "../claude-key";
 import { agentParts, readSettings, safetyOf } from "../db/agents";
 import { insertRun, listRuns, liveRuns, runConversations, saveConversations, updateRun } from "../db/runs";
 import { newId, type App } from "../env";
@@ -31,7 +32,7 @@ const nameFor = (saved: string[], fresh: number) => {
 runs.post("/", async (c) => {
   const { agent, connection } = await visibleAgent(c, c.req.query("agent") ?? "");
   const input = await read(c, runInput);
-  if (!input.rehearsal && !c.env.ANTHROPIC_API_KEY) throw stop(503, "Add your Claude key first. The testers and the judge need it.");
+  if (!input.rehearsal && !(await claudeKey(c.env))) throw stop(503, "Add your Claude key first. The testers and the judge need it.");
   const [{ rules, conflicts, scenarios }, settings] = await Promise.all([agentParts(c.env.DB, agent.id), readSettings(c.env.DB)]);
   const chosen = scenarios.filter((s) => input.scenarioIds.includes(s.id));
   if (!chosen.length && !input.fresh) throw stop(400, "Pick at least one scenario.");
@@ -76,7 +77,7 @@ runs.post("/:id/judge", async (c) => {
   const run = await visibleRun(c, c.req.param("id"));
   if (busy(run)) throw stop(409, "Wait for the run to finish.");
   if (run.isRehearsal) throw stop(400, "A rehearsal has nothing real to judge.");
-  if (!c.env.ANTHROPIC_API_KEY) throw stop(503, "Add your Claude key first. The judge needs it.");
+  if (!(await claudeKey(c.env))) throw stop(503, "Add your Claude key first. The judge needs it.");
   const { budgetUsd } = await read(c, runInput.pick({ budgetUsd: true }));
   const { agent, connection } = await visibleAgent(c, run.agentId);
   const [parts, conversations] = await Promise.all([agentParts(c.env.DB, agent.id), runConversations(c.env.DB, run.id)]);

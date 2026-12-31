@@ -7,6 +7,7 @@ import { countRun, runVerdict } from "../engine/score";
 import { judgeEstimate, step, turnEstimate, type Exam } from "../engine/session";
 import { writeScenarios } from "../engine/writer";
 import type { Conflict, Connection, Conversation, LiveEvent, Rule, Run, Safety, Scenario } from "../shared/types";
+import { claudeKey } from "./claude-key";
 import { open } from "./crypto";
 import { insertScenario } from "./db/agents";
 import { saveConversations, updateRun } from "./db/runs";
@@ -100,7 +101,8 @@ export class RunRoom extends DurableObject<Env> {
 
   private async advance(plan: RunPlan, all: Conversation[]): Promise<Conversation[]> {
     const { run } = plan;
-    const client = claudeClient(this.env.ANTHROPIC_API_KEY ?? "", this.env.ANTHROPIC_BASE_URL);
+    const key = run.isRehearsal ? "" : await claudeKey(this.env);
+    const client = claudeClient(key, this.env.ANTHROPIC_BASE_URL);
     const panel = run.isRehearsal ? rehearsalPanel : claudePanel(client);
     const budget = new Budget(run.isRehearsal ? Infinity : run.budgetUsd, run.spend);
 
@@ -142,7 +144,7 @@ export class RunRoom extends DurableObject<Env> {
       panel,
       agent: run.isRehearsal ? rehearsalAgent : connect(plan.connection, {
         agentKey,
-        claudeKey: this.env.ANTHROPIC_API_KEY ?? "",
+        claudeKey: key,
         claudeBaseUrl: this.env.ANTHROPIC_BASE_URL,
       }),
       models: run.models,

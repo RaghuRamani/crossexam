@@ -79,7 +79,7 @@ export function claudePanel(client: Anthropic): Panel {
 
 export function explain(e: unknown, costUsd = 0): ModelError {
   if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError)
-    return new ModelError("Claude rejected the API key. Check ANTHROPIC_API_KEY.", true, costUsd);
+    return new ModelError("Claude rejected this key. Check that all of it was copied, and that it has not been switched off.", true, costUsd);
   if (e instanceof Anthropic.NotFoundError)
     return new ModelError("Claude does not know that model. Pick another one in Settings.", true, costUsd);
   if (e instanceof Anthropic.RateLimitError)
